@@ -1,0 +1,4 @@
+C:\Users\kotya\Documents\MMCS\CG\CompGraphicaLaba2\LABA_10\LABA_10\x64\Debug\sfml-window-d-3.dll
+C:\Users\kotya\Documents\MMCS\CG\CompGraphicaLaba2\LABA_10\LABA_10\x64\Debug\sfml-system-d-3.dll
+C:\Users\kotya\Documents\MMCS\CG\CompGraphicaLaba2\LABA_10\LABA_10\LABA_10\x64\Debug\LABA_10.vcxproj.Up2Date
+C:\Users\kotya\Documents\MMCS\CG\CompGraphicaLaba2\LABA_10\LABA_10\x64\Debug\glew32d.dll
