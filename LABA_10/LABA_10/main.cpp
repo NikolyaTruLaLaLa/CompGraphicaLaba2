@@ -36,10 +36,30 @@ int main()
     // Инициализация ресурсов: шейдеры и вершинный буфер
     ShaderProgram program = InitShader();
     TriangleScene scene;
-    //TODO init
+    InitVBO(scene);
 
-    //Тут главный цикл
-    
+    // Главный цикл: рисуем, пока окно открыто
+    bool running = true;
+    while (running && window.isOpen())
+    {
+        // Обрабатываем события окна
+        while (const std::optional<sf::Event> event = window.pollEvent())
+        {
+            if (event->is<sf::Event::Closed>())
+                running = false;
+        }
+
+        // Чёрный фон
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        checkOpenGLerror("glClear");
+
+        // Рисуем треугольник
+        Draw(program, scene);
+
+        // Показываем готовый кадр
+        window.display();
+    }
 
     // Освобождение ресурсов, пока контекст OpenGL ещё активен
     if (!window.setActive(true))
