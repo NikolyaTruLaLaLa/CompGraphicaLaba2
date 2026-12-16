@@ -1,0 +1,15 @@
+# Сборка Visual Studio
+x64/
+obj/
+.vs/
+*.tlog
+*.log
+
+# Файл, который сохраняет клавиша S
+screenshot.bmp
+
+# ОС
+Thumbs.db
+desktop.ini
+
+# Зависимости (deps/glew) коммитятся намеренно: без них проект не соберётся
