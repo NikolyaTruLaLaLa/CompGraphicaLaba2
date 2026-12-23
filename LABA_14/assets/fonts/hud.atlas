@@ -1,0 +1,7 @@
+font_px=40
+cell_w=22
+cell_h=45
+ascent=30
+descent=11
+columns=20
+chars= !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя·—…→↑↓№°±≈

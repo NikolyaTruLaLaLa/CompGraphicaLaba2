@@ -1,0 +1,10 @@
+# megatron.mtl - imported from the supplied model
+
+newmtl megatron
+Ka 0.30 0.30 0.30
+Kd 0.95 0.95 0.95
+Ks 0.45 0.45 0.50
+Ns 72.0
+d 1.0
+illum 2
+map_Kd ../textures/megatron_albedo.png

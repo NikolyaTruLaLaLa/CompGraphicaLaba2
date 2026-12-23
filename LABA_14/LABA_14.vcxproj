@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{3f2a6c1e-8b47-4d95-9a2e-6c1b5f8d7a20}</ProjectGuid>
+    <RootNamespace>laba14</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>LABA_14</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>laba14</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;WIN32;NOMINMAX;WIN32_LEAN_AND_MEAN;GLEW_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)third_party\glm;$(ProjectDir)third_party\glew\include;$(ProjectDir)third_party\stb;$(ProjectDir)third_party\sfml\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)third_party\sfml\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-window-d.lib;sfml-system-d.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)assets\shaders" mkdir "$(OutDir)assets\shaders"
+if not exist "$(OutDir)assets\textures" mkdir "$(OutDir)assets\textures"
+if not exist "$(OutDir)assets\fonts" mkdir "$(OutDir)assets\fonts"
+if not exist "$(OutDir)assets\models" mkdir "$(OutDir)assets\models"
+xcopy /E /I /Y "$(ProjectDir)assets\shaders" "$(OutDir)assets\shaders" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\textures" "$(OutDir)assets\textures" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\fonts" "$(OutDir)assets\fonts" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\models" "$(OutDir)assets\models" &gt;nul
+copy /Y "$(ProjectDir)third_party\sfml\bin\sfml-window-d-3.dll" "$(OutDir)" &gt;nul
+copy /Y "$(ProjectDir)third_party\sfml\bin\sfml-system-d-3.dll" "$(OutDir)" &gt;nul</Command>
+      <Message>Копирование ассетов и DLL SFML рядом с exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;WIN32;NOMINMAX;WIN32_LEAN_AND_MEAN;GLEW_STATIC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)third_party\glm;$(ProjectDir)third_party\glew\include;$(ProjectDir)third_party\stb;$(ProjectDir)third_party\sfml\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)third_party\sfml\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-window.lib;sfml-system.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)assets\shaders" mkdir "$(OutDir)assets\shaders"
+if not exist "$(OutDir)assets\textures" mkdir "$(OutDir)assets\textures"
+if not exist "$(OutDir)assets\fonts" mkdir "$(OutDir)assets\fonts"
+if not exist "$(OutDir)assets\models" mkdir "$(OutDir)assets\models"
+xcopy /E /I /Y "$(ProjectDir)assets\shaders" "$(OutDir)assets\shaders" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\textures" "$(OutDir)assets\textures" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\fonts" "$(OutDir)assets\fonts" &gt;nul
+xcopy /E /I /Y "$(ProjectDir)assets\models" "$(OutDir)assets\models" &gt;nul
+copy /Y "$(ProjectDir)third_party\sfml\bin\sfml-window-3.dll" "$(OutDir)" &gt;nul
+copy /Y "$(ProjectDir)third_party\sfml\bin\sfml-system-3.dll" "$(OutDir)" &gt;nul</Command>
+      <Message>Копирование ассетов и DLL SFML рядом с exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\core\AssetPath.cpp" />
+    <ClCompile Include="src\platform\Window.cpp" />
+    <ClCompile Include="src\gfx\GLCommon.cpp" />
+    <ClCompile Include="src\gfx\Shader.cpp" />
+    <ClCompile Include="src\gfx\Image.cpp" />
+    <ClCompile Include="src\gfx\Texture.cpp" />
+    <ClCompile Include="src\gfx\Mesh.cpp" />
+    <ClCompile Include="src\gfx\Camera.cpp" />
+    <ClCompile Include="src\gfx\Primitives.cpp" />
+    <ClCompile Include="src\gfx\ObjLoader.cpp" />
+    <ClCompile Include="src\gfx\GpuModel.cpp" />
+    <ClCompile Include="src\gfx\TextRenderer.cpp" />
+    <ClCompile Include="src\scene\Scene.cpp" />
+    <ClCompile Include="src\scene\SceneBuilder.cpp" />
+    <ClCompile Include="src\app\main.cpp" />
+    <ClCompile Include="src\app\App.cpp" />
+    <ClCompile Include="src\app\Options.cpp" />
+    <ClCompile Include="third_party\glew\src\glew.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\AssetPath.h" />
+    <ClInclude Include="src\platform\Window.h" />
+    <ClInclude Include="src\gfx\GLCommon.h" />
+    <ClInclude Include="src\gfx\Shader.h" />
+    <ClInclude Include="src\gfx\Image.h" />
+    <ClInclude Include="src\gfx\Texture.h" />
+    <ClInclude Include="src\gfx\Mesh.h" />
+    <ClInclude Include="src\gfx\Camera.h" />
+    <ClInclude Include="src\gfx\Primitives.h" />
+    <ClInclude Include="src\gfx\ObjLoader.h" />
+    <ClInclude Include="src\gfx\GpuModel.h" />
+    <ClInclude Include="src\gfx\Lighting.h" />
+    <ClInclude Include="src\gfx\TextRenderer.h" />
+    <ClInclude Include="src\scene\Scene.h" />
+    <ClInclude Include="src\scene\SceneBuilder.h" />
+    <ClInclude Include="src\app\App.h" />
+    <ClInclude Include="src\app\Options.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CMakeLists.txt" />
+    <None Include="README.md" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

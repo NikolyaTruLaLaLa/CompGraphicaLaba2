@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="core">
+      <UniqueIdentifier>{1a6f3d2c-4b8e-4c71-9f2a-5d6c8e0b3a11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="platform">
+      <UniqueIdentifier>{2b7f4e3d-5c9a-4d82-8a3b-6e7d9f1c4b22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="gfx">
+      <UniqueIdentifier>{3c8a5f4e-6d0b-4e93-9b4c-7f8e0a2d5c33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="app">
+      <UniqueIdentifier>{4d9b6a5f-7e1c-4fa4-8c5d-8a9f1b3e6d44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party">
+      <UniqueIdentifier>{5eac7b60-8f2d-40b5-9d6e-9ba02c4f7e55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="scene">
+      <UniqueIdentifier>{6fbd8c71-9a3e-41c6-8e7f-acb13d5a8f66}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\core\AssetPath.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\Window.cpp">
+      <Filter>platform</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\GLCommon.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Shader.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Image.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Texture.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Mesh.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Camera.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\Primitives.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\TextRenderer.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\ObjLoader.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gfx\GpuModel.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Scene.cpp">
+      <Filter>scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\SceneBuilder.cpp">
+      <Filter>scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\main.cpp">
+      <Filter>app</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\App.cpp">
+      <Filter>app</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\Options.cpp">
+      <Filter>app</Filter>
+    </ClCompile>
+    <ClCompile Include="third_party\glew\src\glew.c">
+      <Filter>third_party</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\AssetPath.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\Window.h">
+      <Filter>platform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\GLCommon.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Shader.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Image.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Texture.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Mesh.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Camera.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Primitives.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\TextRenderer.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\ObjLoader.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\GpuModel.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\Lighting.h">
+      <Filter>gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Scene.h">
+      <Filter>scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\SceneBuilder.h">
+      <Filter>scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\App.h">
+      <Filter>app</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\Options.h">
+      <Filter>app</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
