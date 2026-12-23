@@ -1,0 +1,13 @@
+# Сборка Visual Studio
+x64/
+obj/
+.vs/
+*.tlog
+*.log
+
+# Корневой .gitignore игнорирует каталоги bin/ — возвращаем DLL из deps,
+# они нужны post-build событию для копирования в выходной каталог.
+!deps/SFML-3.1.0/bin/
+!deps/SFML-3.1.0/bin/*.dll
+!deps/glew/bin/
+!deps/glew/bin/*.dll
