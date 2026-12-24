@@ -35,21 +35,34 @@ void buildScene(Scene& scene, gfx::TextureCache& textures) {
     gfx::GpuModel& lamp = loadModel(scene, textures, "lamp.obj");
     gfx::GpuModel& megatron = loadModel(scene, textures, "megatron.obj");
 
-    scene.addObject("floor", floor, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f);
-    scene.addObject("desk", desk, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f);
-    scene.addObject("wall", wall, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f);
+    // Each object gets its own lighting model: Phong for large/hero surfaces,
+    // Toon for stationery and Rim for slim objects with a visible silhouette.
+    scene.addObject("floor", floor, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f,
+                    gfx::LightingModel::Phong);
+    scene.addObject("desk", desk, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f,
+                    gfx::LightingModel::Phong);
+    scene.addObject("wall", wall, {0.0f, 0.0f, 0.0f}, 0.0f, 1.0f,
+                    gfx::LightingModel::Phong);
 
-    scene.addObject("laptop", laptop, {-0.28f, 0.75f, 0.02f}, 30.0f, 1.0f);
-    scene.addObject("mug", mug, {0.38f, 0.75f, 0.18f}, 0.0f, 1.0f);
-    scene.addObject("notebook_a", notebookA, {0.02f, 0.75f, 0.30f}, 8.0f, 1.0f);
-    scene.addObject("notebook_b", notebookB, {0.30f, 0.75f, -0.28f}, -20.0f, 1.0f);
-    scene.addObject("pen", pen, {0.02f, 0.762f, 0.31f}, 60.0f, 1.0f);
-    scene.addObject("marker", marker, {0.32f, 0.758f, 0.02f}, -35.0f, 1.0f);
-    scene.addObject("lamp", lamp, {0.62f, 0.75f, -0.25f}, -114.0f, 1.0f);
+    scene.addObject("laptop", laptop, {-0.28f, 0.75f, 0.02f}, 30.0f, 1.0f,
+                    gfx::LightingModel::Rim);
+    scene.addObject("mug", mug, {0.38f, 0.75f, 0.18f}, 0.0f, 1.0f,
+                    gfx::LightingModel::Toon);
+    scene.addObject("notebook_a", notebookA, {0.02f, 0.75f, 0.30f}, 8.0f, 1.0f,
+                    gfx::LightingModel::Toon);
+    scene.addObject("notebook_b", notebookB, {0.30f, 0.75f, -0.28f}, -20.0f, 1.0f,
+                    gfx::LightingModel::Toon);
+    scene.addObject("pen", pen, {0.02f, 0.762f, 0.31f}, 60.0f, 1.0f,
+                    gfx::LightingModel::Rim);
+    scene.addObject("marker", marker, {0.32f, 0.758f, 0.02f}, -35.0f, 1.0f,
+                    gfx::LightingModel::Rim);
+    scene.addObject("lamp", lamp, {0.62f, 0.75f, -0.25f}, -114.0f, 1.0f,
+                    gfx::LightingModel::Rim);
 
     // The imported figurine is 1.0 unit tall with its origin at the centre.
     scene::Object& megatronObject =
-        scene.addObject("megatron", megatron, {-0.68f, 0.89f, 0.06f}, 0.0f, 0.28f);
+        scene.addObject("megatron", megatron, {-0.68f, 0.89f, 0.06f}, 0.0f, 0.28f,
+                        gfx::LightingModel::Phong);
     megatronObject.tint = {1.45f, 1.45f, 1.50f};
 
     auto findObject = [&](const char* name) -> scene::Object* {

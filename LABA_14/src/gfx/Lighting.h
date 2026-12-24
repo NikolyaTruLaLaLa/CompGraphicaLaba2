@@ -14,6 +14,18 @@ namespace gfx {
 
 class Shader;
 
+// Per-object lighting model, implemented in assets/shaders/lit.frag.
+enum class LightingModel { Phong = 0, Toon = 1, Rim = 2 };
+
+inline const char* lightingModelName(LightingModel model) {
+    switch (model) {
+    case LightingModel::Phong: return "Phong";
+    case LightingModel::Toon: return "Toon";
+    case LightingModel::Rim: return "Rim";
+    }
+    return "?";
+}
+
 enum class LightType { Directional = 0, Point = 1, Spot = 2 };
 
 const char* lightTypeName(LightType type);

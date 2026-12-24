@@ -20,6 +20,7 @@ struct Object {
     float yawDegrees = 0.0f;
     float scale = 1.0f;
     bool visible = true;
+    gfx::LightingModel lighting = gfx::LightingModel::Phong;
     glm::vec3 tint{1.0f};
 
     glm::mat4 transform() const;
@@ -29,7 +30,8 @@ class Scene {
 public:
     gfx::GpuModel& addModel(const gfx::Model& model);
     Object& addObject(std::string name, const gfx::GpuModel& model, const glm::vec3& position,
-                      float yawDegrees = 0.0f, float scale = 1.0f);
+                      float yawDegrees = 0.0f, float scale = 1.0f,
+                      gfx::LightingModel lighting = gfx::LightingModel::Phong);
     void addLight(gfx::Light light) { lights_.push_back(std::move(light)); }
 
     std::vector<Object>& objects() { return objects_; }

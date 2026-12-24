@@ -217,6 +217,11 @@ int App::run() {
         }
         scene::Object& selectedObject = scene.objects()[selected];
 
+        if (pressed(core::Key::M)) {
+            const int next = (static_cast<int>(selectedObject.lighting) + 1) % 3;
+            selectedObject.lighting = static_cast<gfx::LightingModel>(next);
+        }
+
         const std::size_t lightTotal = scene.lights().size();
         if (pressed(core::Key::Num1)) {
             lighting.select(0, lightTotal);
@@ -282,6 +287,7 @@ int App::run() {
             litShader.setMat4("uModel", model);
             litShader.setMat3("uNormalMatrix",
                               glm::transpose(glm::inverse(glm::mat3(model))));
+            litShader.setInt("uLightingModel", static_cast<int>(object.lighting));
 
             for (const gfx::GpuPart& part : object.model->parts) {
                 const bool hasTexture = part.material.albedo != nullptr;
@@ -304,8 +310,9 @@ int App::run() {
                       size.x, size.y, fps, modeName(mode));
 
         char objectInfo[256];
-        std::snprintf(objectInfo, sizeof(objectInfo), "объект: %s  |  yaw %.1f°",
-                      selectedObject.name.c_str(), selectedObject.yawDegrees);
+        std::snprintf(objectInfo, sizeof(objectInfo), "объект: %s  |  модель: %s  |  yaw %.1f°",
+                      selectedObject.name.c_str(),
+                      gfx::lightingModelName(selectedObject.lighting), selectedObject.yawDegrees);
 
         const gfx::Light& light = scene.lights()[lighting.selected()];
         char lightInfo[256];
@@ -349,7 +356,7 @@ int App::run() {
                   "1/2/3 — свет  Space — вкл/выкл  WASD — позиция  R/F — вверх/вниз");
         lineY += text.lineHeight(15.0f);
         text.draw(size.x, size.y, 18.0f, lineY, 15.0f, secondary,
-                  "стрелки — направление  -/= — интенсивность  Z/X — конус  V — режим  Tab/Q/E — объект  C — culling");
+                  "стрелки — направление  -/= — интенсивность  Z/X — конус  V — режим  Tab/Q/E — объект  M — модель  C — culling");
 
         const bool lastFrame = smokeFrames > 0 && totalFrames + 1 >= smokeFrames;
         if (lastFrame) {
