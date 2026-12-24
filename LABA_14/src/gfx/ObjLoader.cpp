@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -52,6 +54,50 @@ std::string trim(const std::string& text) {
     }
     const auto end = text.find_last_not_of(" \t\r\n");
     return text.substr(begin, end - begin + 1);
+}
+
+bool isWhitespace(char character) {
+    return character == ' ' || character == '\t' || character == '\r' || character == '\n';
+}
+
+const char* skipWhitespace(const char* cursor) {
+    while (isWhitespace(*cursor)) {
+        ++cursor;
+    }
+    return cursor;
+}
+
+bool parseFloatValue(const char*& cursor, float& value) {
+    cursor = skipWhitespace(cursor);
+    char* end = nullptr;
+    const float parsed = std::strtof(cursor, &end);
+    if (end == cursor) {
+        return false;
+    }
+    value = parsed;
+    cursor = end;
+    return true;
+}
+
+bool parseIntValue(const char*& cursor, int& value) {
+    cursor = skipWhitespace(cursor);
+    char* end = nullptr;
+    const long parsed = std::strtol(cursor, &end, 10);
+    if (end == cursor) {
+        return false;
+    }
+    value = static_cast<int>(parsed);
+    cursor = end;
+    return true;
+}
+
+std::string nextWord(const char*& cursor) {
+    cursor = skipWhitespace(cursor);
+    const char* begin = cursor;
+    while (*cursor != '\0' && !isWhitespace(*cursor)) {
+        ++cursor;
+    }
+    return std::string(begin, static_cast<std::size_t>(cursor - begin));
 }
 
 int resolveIndex(int value, std::size_t count, const char* kind, std::size_t line) {
@@ -210,70 +256,77 @@ Model loadObj(const std::filesystem::path& path, TextureCache& textures) {
     std::string line;
     while (std::getline(file, line)) {
         ++lineNumber;
-        const std::string clean = trim(line);
-        if (clean.empty() || clean[0] == '#') {
+        const char* cursor = skipWhitespace(line.c_str());
+        if (*cursor == '\0' || *cursor == '#') {
             continue;
         }
 
-        std::istringstream stream(clean);
-        std::string tag;
-        stream >> tag;
+        const char* tagBegin = cursor;
+        while (*cursor != '\0' && !isWhitespace(*cursor)) {
+            ++cursor;
+        }
+        const std::string_view tag(tagBegin, static_cast<std::size_t>(cursor - tagBegin));
 
         if (tag == "v") {
             glm::vec3 position(0.0f);
-            stream >> position.x >> position.y >> position.z;
+            parseFloatValue(cursor, position.x);
+            parseFloatValue(cursor, position.y);
+            parseFloatValue(cursor, position.z);
             positions.push_back(position);
         } else if (tag == "vt") {
             glm::vec2 uv(0.0f);
-            stream >> uv.x >> uv.y;
+            parseFloatValue(cursor, uv.x);
+            parseFloatValue(cursor, uv.y);
             texCoords.push_back(uv);
         } else if (tag == "vn") {
             glm::vec3 normal(0.0f);
-            stream >> normal.x >> normal.y >> normal.z;
+            parseFloatValue(cursor, normal.x);
+            parseFloatValue(cursor, normal.y);
+            parseFloatValue(cursor, normal.z);
             normals.push_back(normal);
         } else if (tag == "o" || tag == "g") {
             if (objectName.empty()) {
-                std::string name;
-                stream >> name;
-                objectName = name;
+                objectName = nextWord(cursor);
             }
         } else if (tag == "mtllib") {
-            std::string name;
-            stream >> name;
+            const std::string name = nextWord(cursor);
             if (!name.empty()) {
                 parseMaterialFile(path.parent_path() / name, textures, materials);
             }
         } else if (tag == "usemtl") {
-            std::string name;
-            stream >> name;
+            const std::string name = nextWord(cursor);
             currentMaterial = internMaterial(name);
         } else if (tag == "f") {
             const std::uint32_t begin = static_cast<std::uint32_t>(faceVertices.size());
-            std::string token;
 
-            while (stream >> token) {
+            while (true) {
+                cursor = skipWhitespace(cursor);
+                if (*cursor == '\0' || *cursor == '#') {
+                    break;
+                }
+
                 Triple triple;
-                const auto first = token.find('/');
-                const std::string vText = token.substr(0, first);
-                if (vText.empty()) {
+                int positionIndex = 0;
+                if (!parseIntValue(cursor, positionIndex)) {
                     throw std::runtime_error("OBJ line " + std::to_string(lineNumber) +
                                              ": empty position index");
                 }
-                triple.v = resolveIndex(std::stoi(vText), positions.size(), "position", lineNumber);
+                triple.v = resolveIndex(positionIndex, positions.size(), "position", lineNumber);
 
-                if (first != std::string::npos) {
-                    const auto second = token.find('/', first + 1);
-                    const std::string vtText = second == std::string::npos
-                                                   ? token.substr(first + 1)
-                                                   : token.substr(first + 1, second - first - 1);
-                    if (!vtText.empty()) {
-                        triple.vt = resolveIndex(std::stoi(vtText), texCoords.size(), "texcoord",
+                if (*cursor == '/') {
+                    ++cursor;
+                    int texCoordIndex = 0;
+                    if (*cursor != '/' && !isWhitespace(*cursor) && *cursor != '\0' &&
+                        parseIntValue(cursor, texCoordIndex)) {
+                        triple.vt = resolveIndex(texCoordIndex, texCoords.size(), "texcoord",
                                                  lineNumber);
                     }
-                    if (second != std::string::npos) {
-                        const std::string vnText = token.substr(second + 1);
-                        if (!vnText.empty()) {
-                            triple.vn = resolveIndex(std::stoi(vnText), normals.size(), "normal",
+                    if (*cursor == '/') {
+                        ++cursor;
+                        int normalIndex = 0;
+                        if (*cursor != '\0' && !isWhitespace(*cursor) &&
+                            parseIntValue(cursor, normalIndex)) {
+                            triple.vn = resolveIndex(normalIndex, normals.size(), "normal",
                                                      lineNumber);
                         }
                     }
@@ -347,6 +400,15 @@ Model loadObj(const std::filesystem::path& path, TextureCache& textures) {
 
     std::unordered_map<int, std::size_t> submeshByMaterial;
     std::vector<std::unordered_map<VertexKey, std::uint32_t, VertexKeyHash>> maps;
+    std::vector<std::uint32_t> materialVertices(materialNames.size(), 0);
+    std::vector<std::uint32_t> materialIndices(materialNames.size(), 0);
+    for (const FaceRange& face : faces) {
+        const auto material = static_cast<std::size_t>(face.material);
+        materialVertices[material] += face.count;
+        if (face.count >= 3) {
+            materialIndices[material] += (face.count - 2) * 3;
+        }
+    }
 
     for (const FaceRange& face : faces) {
         auto submeshIt = submeshByMaterial.find(face.material);
@@ -354,8 +416,12 @@ Model loadObj(const std::filesystem::path& path, TextureCache& textures) {
             const std::size_t index = model.parts.size();
             model.parts.emplace_back();
             maps.emplace_back();
+            const auto material = static_cast<std::size_t>(face.material);
+            model.parts.back().vertices.reserve(materialVertices[material]);
+            model.parts.back().indices.reserve(materialIndices[material]);
+            maps.back().reserve(materialVertices[material]);
 
-            const std::string& materialName = materialNames[static_cast<std::size_t>(face.material)];
+            const std::string& materialName = materialNames[material];
             const auto materialIt = materials.find(materialName);
             if (materialIt != materials.end()) {
                 model.parts.back().material = materialIt->second;

@@ -70,9 +70,11 @@ add_library(lab_gfx STATIC
     src/gfx/TextRenderer.cpp
     src/gfx/ObjLoader.cpp
     src/gfx/GpuModel.cpp
+    src/gfx/Lighting.cpp
 )
 target_link_libraries(lab_gfx PUBLIC
     lab_core
+    lab_platform
     OpenGL::GL
     glew
     stb_headers

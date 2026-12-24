@@ -15,12 +15,10 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
-#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -29,7 +27,6 @@ namespace app {
 namespace {
 
 constexpr std::size_t kKeyCount = static_cast<std::size_t>(core::Key::Count);
-constexpr int kMaxLights = 8;
 
 std::array<unsigned char, 4> readPixel(int x, int y) {
     std::array<unsigned char, 4> pixel{};
@@ -67,34 +64,6 @@ const char* modeName(int mode) {
     }
 }
 
-std::optional<gfx::LightingModel> parseLightingModel(std::string name) {
-    for (char& character : name) {
-        character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
-    }
-    if (name == "phong") {
-        return gfx::LightingModel::Phong;
-    }
-    if (name == "toon") {
-        return gfx::LightingModel::Toon;
-    }
-    if (name == "rim") {
-        return gfx::LightingModel::Rim;
-    }
-    return std::nullopt;
-}
-
-void rotateDirection(glm::vec3& direction, float yawDegrees, float pitchDegrees) {
-    float yaw = std::atan2(direction.x, direction.z);
-    float pitch = std::asin(std::clamp(direction.y, -1.0f, 1.0f));
-
-    yaw += glm::radians(yawDegrees);
-    pitch = std::clamp(pitch + glm::radians(pitchDegrees), glm::radians(-80.0f),
-                       glm::radians(80.0f));
-
-    direction = glm::vec3(std::cos(pitch) * std::sin(yaw), std::sin(pitch),
-                          std::cos(pitch) * std::cos(yaw));
-}
-
 } // namespace
 
 int App::run() {
@@ -108,7 +77,10 @@ int App::run() {
     desc.height = options_.height;
     desc.title = "LABA 14 | Lighting";
     desc.vsync = options_.vsync && !smoke;
-    desc.visible = smokeFrames == 0;
+    // The window stays hidden while the scene and shaders are being built
+    // (the large OBJ files can take several seconds in Debug), then App shows
+    // it after the first frame has been presented.
+    desc.visible = false;
     desc.msaa = smokeFrames == 0 ? options_.msaa : 0;
 
     core::Window window(desc);
@@ -150,22 +122,6 @@ int App::run() {
         }
     }
 
-    if (options_.hasObjectModel) {
-        const auto lighting = parseLightingModel(options_.objectModel);
-        if (!lighting.has_value()) {
-            std::fprintf(stderr, "Unknown lighting model: %s\n", options_.objectModel.c_str());
-        } else {
-            for (std::size_t i = 0; i < scene.objects().size(); ++i) {
-                scene::Object& object = scene.objects()[i];
-                if (object.name == options_.objectModelObject) {
-                    object.lighting = *lighting;
-                    selected = i;
-                    break;
-                }
-            }
-        }
-    }
-
     if (!options_.view.empty() && options_.view != "desk") {
         if (options_.view == "mug") {
             camera.setTarget({0.38f, 0.80f, 0.18f});
@@ -199,13 +155,8 @@ int App::run() {
     std::printf("SCENE objects=%zu triangles=%zu lights=%zu load=%.2fs\n",
                 scene.objects().size(), scene.triangleCount(), scene.lights().size(), loadSeconds);
 
-    std::array<gfx::Shader, 3> lightingShaders;
-    lightingShaders[0] = gfx::Shader(core::assetPath("shaders/scene.vert"),
-                                     core::assetPath("shaders/phong.frag"));
-    lightingShaders[1] = gfx::Shader(core::assetPath("shaders/scene.vert"),
-                                     core::assetPath("shaders/toon.frag"));
-    lightingShaders[2] = gfx::Shader(core::assetPath("shaders/scene.vert"),
-                                     core::assetPath("shaders/rim.frag"));
+    gfx::Shader litShader(core::assetPath("shaders/scene.vert"),
+                          core::assetPath("shaders/lit.frag"));
 
     gfx::TextRenderer text(core::assetPath("fonts/hud.png"), core::assetPath("fonts/hud.atlas"),
                            core::assetPath("shaders/text.vert"),
@@ -213,11 +164,11 @@ int App::run() {
 
     int mode = std::clamp(options_.mode, 0, 2);
     bool culling = true;
-    std::size_t selectedLight = 0;
+    gfx::Lighting lighting;
     if (!options_.onlyLight.empty()) {
         for (std::size_t i = 0; i < scene.lights().size(); ++i) {
             if (scene.lights()[i].id == options_.onlyLight) {
-                selectedLight = i;
+                lighting.select(i, scene.lights().size());
                 break;
             }
         }
@@ -266,27 +217,24 @@ int App::run() {
         }
         scene::Object& selectedObject = scene.objects()[selected];
 
-        if (pressed(core::Key::M)) {
-            const int next = (static_cast<int>(selectedObject.lighting) + 1) % 3;
-            selectedObject.lighting = static_cast<gfx::LightingModel>(next);
+        const std::size_t lightTotal = scene.lights().size();
+        if (pressed(core::Key::Num1)) {
+            lighting.select(0, lightTotal);
         }
-        if (pressed(core::Key::L)) {
-            selectedLight = (selectedLight + 1) % scene.lights().size();
+        if (pressed(core::Key::Num2)) {
+            lighting.select(1, lightTotal);
         }
-        if (pressed(core::Key::K)) {
-            scene.lights()[selectedLight].enabled = !scene.lights()[selectedLight].enabled;
+        if (pressed(core::Key::Num3)) {
+            lighting.select(2, lightTotal);
+        }
+        if (pressed(core::Key::Space)) {
+            lighting.toggle(scene.lights());
         }
         if (pressed(core::Key::Cull)) {
             culling = !culling;
         }
-        if (pressed(core::Key::Num1)) {
-            mode = 0;
-        }
-        if (pressed(core::Key::Num2)) {
-            mode = 1;
-        }
-        if (pressed(core::Key::Num3)) {
-            mode = 2;
+        if (pressed(core::Key::V)) {
+            mode = (mode + 1) % 3;
         }
 
         const bool fineRotation = window.isKeyDown(core::Key::LShift) ||
@@ -299,95 +247,7 @@ int App::run() {
             selectedObject.yawDegrees += yawSpeed * static_cast<float>(delta);
         }
 
-        gfx::Light& light = scene.lights()[selectedLight];
-        const float dt = static_cast<float>(std::min(delta, 0.1));
-
-        if (light.type != gfx::LightType::Directional) {
-            const float moveSpeed = 0.45f * dt;
-            if (!fineRotation) {
-                if (window.isKeyDown(core::Key::Left)) light.position.x -= moveSpeed;
-                if (window.isKeyDown(core::Key::Right)) light.position.x += moveSpeed;
-                if (window.isKeyDown(core::Key::Up)) light.position.z -= moveSpeed;
-                if (window.isKeyDown(core::Key::Down)) light.position.z += moveSpeed;
-            } else {
-                if (window.isKeyDown(core::Key::Left)) rotateDirection(light.direction, -70.0f * dt, 0.0f);
-                if (window.isKeyDown(core::Key::Right)) rotateDirection(light.direction, 70.0f * dt, 0.0f);
-                if (window.isKeyDown(core::Key::Up)) rotateDirection(light.direction, 0.0f, 50.0f * dt);
-                if (window.isKeyDown(core::Key::Down)) rotateDirection(light.direction, 0.0f, -50.0f * dt);
-            }
-            if (window.isKeyDown(core::Key::PageUp)) light.position.y += moveSpeed;
-            if (window.isKeyDown(core::Key::PageDown)) light.position.y -= moveSpeed;
-            light.position = glm::clamp(light.position, glm::vec3(-2.5f), glm::vec3(2.5f));
-        } else if (fineRotation) {
-            if (window.isKeyDown(core::Key::Left)) rotateDirection(light.direction, -70.0f * dt, 0.0f);
-            if (window.isKeyDown(core::Key::Right)) rotateDirection(light.direction, 70.0f * dt, 0.0f);
-            if (window.isKeyDown(core::Key::Up)) rotateDirection(light.direction, 0.0f, 50.0f * dt);
-            if (window.isKeyDown(core::Key::Down)) rotateDirection(light.direction, 0.0f, -50.0f * dt);
-        }
-
-        if (window.isKeyDown(core::Key::Hyphen)) {
-            light.intensity = std::max(0.0f, light.intensity - 2.5f * dt);
-        }
-        if (window.isKeyDown(core::Key::Equal)) {
-            light.intensity = std::min(50.0f, light.intensity + 2.5f * dt);
-        }
-        if (light.type == gfx::LightType::Spot) {
-            if (window.isKeyDown(core::Key::LBracket)) {
-                light.outerDegrees = std::max(6.0f, light.outerDegrees - 30.0f * dt);
-            }
-            if (window.isKeyDown(core::Key::RBracket)) {
-                light.outerDegrees = std::min(80.0f, light.outerDegrees + 30.0f * dt);
-            }
-            light.innerDegrees = light.outerDegrees * 0.62f;
-        }
-
-        std::array<int, kMaxLights> lightTypes{};
-        std::array<int, kMaxLights> lightEnabled{};
-        std::array<float, kMaxLights> lightIntensity{};
-        std::array<float, kMaxLights> lightKc{};
-        std::array<float, kMaxLights> lightKl{};
-        std::array<float, kMaxLights> lightKq{};
-        std::array<float, kMaxLights> lightInnerCos{};
-        std::array<float, kMaxLights> lightOuterCos{};
-        std::array<glm::vec3, kMaxLights> lightPositions{};
-        std::array<glm::vec3, kMaxLights> lightDirections{};
-        std::array<glm::vec3, kMaxLights> lightColors{};
-
-        const std::size_t lightCount = std::min<std::size_t>(scene.lights().size(), kMaxLights);
-        for (std::size_t i = 0; i < lightCount; ++i) {
-            const gfx::Light& source = scene.lights()[i];
-            lightTypes[i] = static_cast<int>(source.type);
-            lightEnabled[i] = source.enabled ? 1 : 0;
-            lightIntensity[i] = source.intensity;
-            lightKc[i] = source.kc;
-            lightKl[i] = source.kl;
-            lightKq[i] = source.kq;
-            lightInnerCos[i] = gfx::cosDegrees(std::min(source.innerDegrees, source.outerDegrees - 1.0f));
-            lightOuterCos[i] = gfx::cosDegrees(source.outerDegrees);
-            lightPositions[i] = source.position;
-            lightDirections[i] = gfx::normalized(source.direction);
-            lightColors[i] = source.color;
-        }
-
-        const glm::vec3 ambient(0.070f, 0.078f, 0.100f);
-        auto uploadFrame = [&](gfx::Shader& shader) {
-            shader.setInt("uLightCount", static_cast<int>(lightCount));
-            shader.setIntArray("uLightType", lightTypes.data(), kMaxLights);
-            shader.setIntArray("uLightEnabled", lightEnabled.data(), kMaxLights);
-            shader.setVec3Array("uLightPosition", lightPositions.data(), kMaxLights);
-            shader.setVec3Array("uLightDirection", lightDirections.data(), kMaxLights);
-            shader.setVec3Array("uLightColor", lightColors.data(), kMaxLights);
-            shader.setFloatArray("uLightIntensity", lightIntensity.data(), kMaxLights);
-            shader.setFloatArray("uLightKc", lightKc.data(), kMaxLights);
-            shader.setFloatArray("uLightKl", lightKl.data(), kMaxLights);
-            shader.setFloatArray("uLightKq", lightKq.data(), kMaxLights);
-            shader.setFloatArray("uLightInnerCos", lightInnerCos.data(), kMaxLights);
-            shader.setFloatArray("uLightOuterCos", lightOuterCos.data(), kMaxLights);
-            shader.setVec3("uCameraPos", camera.position());
-            shader.setVec3("uAmbient", ambient);
-            shader.setInt("uAlbedo", 0);
-            shader.setInt("uDebugMode", mode);
-        };
+        lighting.update(window, scene.lights(), static_cast<float>(delta));
 
         const glm::ivec2 size = window.framebufferSize();
         camera.setViewport(size.x, size.y);
@@ -409,56 +269,50 @@ int App::run() {
 
         const glm::mat4 viewProjection = camera.viewProjection();
 
-        for (int programIndex = 0; programIndex < 3; ++programIndex) {
-            gfx::Shader& shader = lightingShaders[static_cast<std::size_t>(programIndex)];
-            shader.use();
-            uploadFrame(shader);
+        litShader.use();
+        lighting.upload(litShader, scene.lights(), camera.position(), mode);
 
-            for (const scene::Object& object : scene.objects()) {
-                if (!object.visible || object.model == nullptr ||
-                    static_cast<int>(object.lighting) != programIndex) {
-                    continue;
+        for (const scene::Object& object : scene.objects()) {
+            if (!object.visible || object.model == nullptr) {
+                continue;
+            }
+
+            const glm::mat4 model = object.transform();
+            litShader.setMat4("uViewProj", viewProjection);
+            litShader.setMat4("uModel", model);
+            litShader.setMat3("uNormalMatrix",
+                              glm::transpose(glm::inverse(glm::mat3(model))));
+
+            for (const gfx::GpuPart& part : object.model->parts) {
+                const bool hasTexture = part.material.albedo != nullptr;
+                litShader.setInt("uHasAlbedo", hasTexture ? 1 : 0);
+                litShader.setVec3("uBaseColor", hasTexture
+                                                  ? object.tint
+                                                  : part.material.diffuse * object.tint);
+                litShader.setVec3("uEmissive", part.material.emissive);
+                litShader.setVec3("uSpecularColor", part.material.specular);
+                litShader.setFloat("uShininess", std::max(part.material.shininess, 1.0f));
+                if (hasTexture) {
+                    part.material.albedo->bind(0);
                 }
-
-                const glm::mat4 model = object.transform();
-                shader.setMat4("uViewProj", viewProjection);
-                shader.setMat4("uModel", model);
-                shader.setMat3("uNormalMatrix",
-                               glm::transpose(glm::inverse(glm::mat3(model))));
-
-                for (const gfx::GpuPart& part : object.model->parts) {
-                    const bool hasTexture = part.material.albedo != nullptr;
-                    shader.setInt("uHasAlbedo", hasTexture ? 1 : 0);
-                    shader.setVec3("uBaseColor", hasTexture
-                                                    ? object.tint
-                                                    : part.material.diffuse * object.tint);
-                    shader.setVec3("uSpecularColor", part.material.specular);
-                    shader.setFloat("uShininess", part.material.shininess);
-                    shader.setVec3("uEmissive", part.material.emissive);
-                    shader.setVec3("uRimColor", glm::vec3(0.45f, 0.65f, 1.0f));
-                    shader.setFloat("uRimPower", 3.0f);
-                    shader.setFloat("uRimStrength", 1.1f);
-                    if (hasTexture) {
-                        part.material.albedo->bind(0);
-                    }
-                    part.mesh.draw();
-                }
+                part.mesh.draw();
             }
         }
 
         char info[256];
-        std::snprintf(info, sizeof(info), "OpenGL 3.3 core  |  %dx%d  |  %.1f FPS", size.x, size.y,
-                      fps);
+        std::snprintf(info, sizeof(info), "OpenGL 3.3 core  |  %dx%d  |  %.1f FPS  |  режим: %s",
+                      size.x, size.y, fps, modeName(mode));
 
         char objectInfo[256];
-        std::snprintf(objectInfo, sizeof(objectInfo), "объект: %s  |  модель: %s  |  yaw %.1f°",
-                      selectedObject.name.c_str(),
-                      gfx::lightingModelName(selectedObject.lighting), selectedObject.yawDegrees);
+        std::snprintf(objectInfo, sizeof(objectInfo), "объект: %s  |  yaw %.1f°",
+                      selectedObject.name.c_str(), selectedObject.yawDegrees);
 
+        const gfx::Light& light = scene.lights()[lighting.selected()];
         char lightInfo[256];
-        std::snprintf(lightInfo, sizeof(lightInfo), "свет: %s (%s) %s  |  I=%.2f",
-                      light.name.c_str(), gfx::lightTypeName(light.type),
-                      light.enabled ? "вкл" : "выкл", light.intensity);
+        std::snprintf(lightInfo, sizeof(lightInfo), "свет %zu/%zu: %s (%s) %s  |  I=%.2f",
+                      lighting.selected() + 1, scene.lights().size(), light.name.c_str(),
+                      gfx::lightTypeName(light.type), light.enabled ? "вкл" : "выкл",
+                      light.intensity);
 
         char lightDetail[256];
         if (light.type == gfx::LightType::Directional) {
@@ -469,9 +323,10 @@ int App::run() {
                           light.position.x, light.position.y, light.position.z);
         } else {
             std::snprintf(lightDetail, sizeof(lightDetail),
-                          "позиция (%.2f %.2f %.2f)  конус %.0f°",
+                          "позиция (%.2f %.2f %.2f)  направление (%.2f %.2f %.2f)  конус %.0f°/%.0f°",
                           light.position.x, light.position.y, light.position.z,
-                          light.outerDegrees);
+                          light.direction.x, light.direction.y, light.direction.z,
+                          std::min(light.innerDegrees, light.outerDegrees), light.outerDegrees);
         }
 
         const glm::vec4 primary(0.92f, 0.96f, 1.0f, 1.0f);
@@ -480,7 +335,7 @@ int App::run() {
 
         float lineY = 14.0f;
         text.draw(size.x, size.y, 18.0f, lineY, 20.0f, primary,
-                  "ЛАБА 14 | освещение и модели");
+                  "ЛАБА 14 | источники освещения");
         lineY += text.lineHeight(20.0f) + 4.0f;
         text.draw(size.x, size.y, 18.0f, lineY, 16.0f, secondary, info);
         lineY += text.lineHeight(16.0f);
@@ -491,10 +346,10 @@ int App::run() {
         text.draw(size.x, size.y, 18.0f, lineY, 16.0f, secondary, lightDetail);
         lineY += text.lineHeight(16.0f);
         text.draw(size.x, size.y, 18.0f, lineY, 15.0f, secondary,
-                  "L — свет  K — вкл  стрелки — позиция  Shift+стрелки — направление");
+                  "1/2/3 — свет  Space — вкл/выкл  WASD — позиция  R/F — вверх/вниз");
         lineY += text.lineHeight(15.0f);
         text.draw(size.x, size.y, 18.0f, lineY, 15.0f, secondary,
-                  "-/= — интенсивность  [/] — конус  Tab — объект  M — модель  C — culling");
+                  "стрелки — направление  -/= — интенсивность  Z/X — конус  V — режим  Tab/Q/E — объект  C — culling");
 
         const bool lastFrame = smokeFrames > 0 && totalFrames + 1 >= smokeFrames;
         if (lastFrame) {
@@ -513,6 +368,9 @@ int App::run() {
 
         window.swapBuffers();
         ++totalFrames;
+        if (!smoke && totalFrames == 1) {
+            window.setVisible(true);
+        }
 
         fpsAccumulator += delta;
         ++fpsFrames;

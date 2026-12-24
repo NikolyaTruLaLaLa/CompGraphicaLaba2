@@ -29,6 +29,11 @@ std::optional<Key> fromSfKey(sf::Keyboard::Key key) {
     case sf::Keyboard::Key::A: return Key::A;
     case sf::Keyboard::Key::S: return Key::S;
     case sf::Keyboard::Key::D: return Key::D;
+    case sf::Keyboard::Key::R: return Key::R;
+    case sf::Keyboard::Key::F: return Key::F;
+    case sf::Keyboard::Key::V: return Key::V;
+    case sf::Keyboard::Key::Z: return Key::Z;
+    case sf::Keyboard::Key::X: return Key::X;
     case sf::Keyboard::Key::Q: return Key::Q;
     case sf::Keyboard::Key::E: return Key::E;
     case sf::Keyboard::Key::Num1: return Key::Num1;
@@ -174,6 +179,10 @@ glm::ivec2 Window::framebufferSize() const {
 
 void Window::setTitle(const std::string& title) {
     impl_->window.setTitle(sfmlString(title));
+}
+
+void Window::setVisible(bool visible) {
+    impl_->window.setVisible(visible);
 }
 
 void Window::swapBuffers() {

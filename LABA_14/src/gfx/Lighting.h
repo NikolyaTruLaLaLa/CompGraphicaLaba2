@@ -1,38 +1,26 @@
 #pragma once
 
-#include <cmath>
+#include <cstddef>
 #include <string>
+#include <vector>
 
 #include <glm/glm.hpp>
 
+namespace core {
+class Window;
+}
+
 namespace gfx {
 
-enum class LightingModel { Phong = 0, Toon = 1, Rim = 2 };
-
-inline const char* lightingModelName(LightingModel model) {
-    switch (model) {
-    case LightingModel::Phong: return "Phong";
-    case LightingModel::Toon: return "Toon";
-    case LightingModel::Rim: return "Rim";
-    }
-    return "?";
-}
+class Shader;
 
 enum class LightType { Directional = 0, Point = 1, Spot = 2 };
 
-inline const char* lightTypeName(LightType type) {
-    switch (type) {
-    case LightType::Directional: return "направленный";
-    case LightType::Point: return "точечный";
-    case LightType::Spot: return "прожектор";
-    }
-    return "?";
-}
+const char* lightTypeName(LightType type);
 
-// One scene light. direction is the direction the light travels.
 struct Light {
-    std::string id;   // "moon", "screen", "lamp" for command line tools
-    std::string name; // human readable name for the HUD
+    std::string id;
+    std::string name;
     LightType type = LightType::Directional;
     glm::vec3 position{0.0f};
     glm::vec3 direction{0.0f, 0.0f, -1.0f};
@@ -46,13 +34,23 @@ struct Light {
     bool enabled = true;
 };
 
-inline glm::vec3 normalized(const glm::vec3& value) {
-    const float length = glm::length(value);
-    return length > 1e-6f ? value / length : glm::vec3(0.0f, 0.0f, -1.0f);
-}
+glm::vec3 normalized(const glm::vec3& value);
+float cosDegrees(float degrees);
 
-inline float cosDegrees(float degrees) {
-    return std::cos(glm::radians(degrees));
-}
+class Lighting {
+public:
+    static constexpr int kMaxLights = 8;
 
-} // namespace gfx
+    std::size_t selected() const { return selected_; }
+    void select(std::size_t index, std::size_t lightCount);
+    void toggle(std::vector<Light>& lights);
+
+    void update(const core::Window& window, std::vector<Light>& lights, float delta);
+
+    void upload(Shader& shader, const std::vector<Light>& lights, const glm::vec3& cameraPosition, int debugMode) const;
+
+private:
+    std::size_t selected_ = 0;
+};
+
+}

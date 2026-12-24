@@ -43,10 +43,6 @@ Options parseOptions(int argc, char** argv) {
             options.hasYaw = true;
         } else if (matches(argument, "--mode")) {
             options.mode = std::stoi(nextValue("--mode"));
-        } else if (matches(argument, "--object-model")) {
-            options.objectModelObject = nextValue("--object-model");
-            options.objectModel = nextValue("--object-model-name");
-            options.hasObjectModel = true;
         } else if (matches(argument, "--view")) {
             options.view = nextValue("--view");
         } else if (matches(argument, "--only-light")) {
@@ -74,9 +70,8 @@ void printUsage(const char* executable) {
         "  --screenshot PATH    write the last frame as a PPM file\n"
         "  --yaw NAME DEGREES   set the yaw of a named object at startup\n"
         "  --mode N             0 lit, 1 normals, 2 UV (for screenshots)\n"
-        "  --object-model NAME MODEL   phong | toon | rim for a named object\n"
         "  --view NAME          desk | mug | laptop | lamp | megatron\n"
-        "  --only-light NAME    moon | screen | lamp\n"
+        "  --only-light NAME    moon | ceiling | lamp\n"
         "  --no-vsync           disable vertical sync\n"
         "  --help               this text\n",
         executable);

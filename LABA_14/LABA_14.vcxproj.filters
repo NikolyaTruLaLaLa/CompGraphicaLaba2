@@ -57,6 +57,9 @@
     <ClCompile Include="src\gfx\GpuModel.cpp">
       <Filter>gfx</Filter>
     </ClCompile>
+    <ClCompile Include="src\gfx\Lighting.cpp">
+      <Filter>gfx</Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\Scene.cpp">
       <Filter>scene</Filter>
     </ClCompile>

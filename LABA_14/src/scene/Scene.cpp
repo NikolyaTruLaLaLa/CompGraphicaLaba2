@@ -17,10 +17,9 @@ gfx::GpuModel& Scene::addModel(const gfx::Model& model) {
 }
 
 Object& Scene::addObject(std::string name, const gfx::GpuModel& model,
-                         const glm::vec3& position, float yawDegrees, float scale,
-                         gfx::LightingModel lighting) {
+                         const glm::vec3& position, float yawDegrees, float scale) {
     objects_.push_back(
-        Object{std::move(name), &model, position, yawDegrees, scale, true, lighting, glm::vec3(1.0f)});
+        Object{std::move(name), &model, position, yawDegrees, scale, true, glm::vec3(1.0f)});
     return objects_.back();
 }
 

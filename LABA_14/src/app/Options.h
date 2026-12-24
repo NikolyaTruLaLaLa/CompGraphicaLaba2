@@ -23,12 +23,8 @@ struct Options {
 
     int mode = 0; // 0 lit, 1 normals, 2 UV
 
-    bool hasObjectModel = false;
-    std::string objectModelObject;
-    std::string objectModel;
-
     std::string view;      // desk | mug | laptop | lamp | megatron
-    std::string onlyLight; // moon | screen | lamp
+    std::string onlyLight; // moon | ceiling | lamp
 
     bool help = false;
 };

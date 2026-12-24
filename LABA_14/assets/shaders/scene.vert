@@ -14,8 +14,10 @@ out vec3 vWorldPos;
 
 void main() {
     vec4 world = uModel * vec4(aPos, 1.0);
-    vWorldPos = world.xyz;
+
     vNormal = uNormalMatrix * aNormal;
     vUv = aUv;
+    vWorldPos = world.xyz;
+
     gl_Position = uViewProj * world;
 }

@@ -23,6 +23,11 @@ enum class Key : int {
     A,
     S,
     D,
+    R,
+    F,
+    V,
+    Z,
+    X,
     Q,
     E,
     Num1,
@@ -83,6 +88,7 @@ public:
 
     glm::ivec2 framebufferSize() const;
     void setTitle(const std::string& title);
+    void setVisible(bool visible);
     void swapBuffers();
     void requestClose();
     bool isOpen() const;
